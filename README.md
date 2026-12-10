@@ -58,7 +58,7 @@ public/
 ├── Portfolio3-draco.glb, Portfolio3-mobile.glb
 ├── Cw/diffuse.ktx2
 ├── Wood/diff.ktx2, arm.ktx2
-├── work-gallery/
+├── new-wings-theatre.webp, modulus.jpg, Sphere.webp, man.svg
 └── resume/Vimal_resume_design_engineer.pdf
 ```
 

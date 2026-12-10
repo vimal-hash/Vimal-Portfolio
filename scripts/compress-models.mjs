@@ -1,7 +1,5 @@
 // Run: node scripts/compress-models.mjs
-//   gallery.glb           room from Blender
-//   Portfolio3-mobile.glb hero scene simplified for phones
-// Both come out Draco-compressed. Run after build-work-gallery.mjs.
+// Builds Portfolio3-mobile.glb: the hero scene simplified for phones and Draco-compressed.
 
 import { NodeIO, PropertyType } from '@gltf-transform/core';
 import { KHRONOS_EXTENSIONS } from '@gltf-transform/extensions';
@@ -14,7 +12,6 @@ import { fileURLToPath } from 'node:url';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const pub = join(root, 'public');
-const src = join(root, 'assets-src', 'work-gallery');
 
 const io = new NodeIO().registerExtensions(KHRONOS_EXTENSIONS).registerDependencies({
   'draco3d.decoder': await draco3d.createDecoderModule(),
@@ -22,14 +19,6 @@ const io = new NodeIO().registerExtensions(KHRONOS_EXTENSIONS).registerDependenc
 });
 
 const kb = (p) => `${Math.round(statSync(p).size / 1024)} KB`;
-
-const room = await io.read(join(src, 'gallery-raw.glb'));
-await room.transform(
-  weld(),
-  draco({ quantizePosition: 14, quantizeNormal: 10, quantizeTexcoord: 14, encodeSpeed: 3, decodeSpeed: 5 }),
-);
-await io.write(join(pub, 'work-gallery', 'gallery.glb'), room);
-console.log('gallery.glb', kb(join(pub, 'work-gallery', 'gallery.glb')));
 
 const hero = await io.read(join(pub, 'Portfolio3-draco.glb'));
 await hero.transform(

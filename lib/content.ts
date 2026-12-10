@@ -111,8 +111,30 @@ export const projects: Project[] = [
     bgc: 'white',
   },
   {
-    slug: 'sphere',
+    slug: 'new-wings',
     index: '02',
+    title: 'New Wings Solutions',
+    client: 'Cinema equipment dealer',
+    location: 'Chennai, India',
+    year: '2026',
+    category: '3D brand site',
+    highlight: 'Theatre modelled in Blender',
+    impact:
+      'A scroll-driven 3D website for a cinema and home theatre equipment dealer. You scroll through a theatre I modelled in Blender, with timed camera and logo animations.',
+    description:
+      'I modelled the theatre in Blender and built the site in Next.js and Three.js. Scroll drives the camera, the lighting and the logo animations, and Draco-compressed models keep it smooth.',
+    stack: ['Next.js', 'TypeScript', 'Three.js', 'WebGL', 'Blender'],
+    accent: 'linear-gradient(135deg, #2a1d16 0%, #7a5236 100%)',
+    glyph: '◐',
+    size: 'lg',
+    featured: true,
+    href: 'https://newwingssitelive.vercel.app/',
+    image: '/new-wings-theatre.webp',
+    bgc: '#1b1410',
+  },
+  {
+    slug: 'sphere',
+    index: '03',
     title: 'Sphere',
     client: 'Voice AI interface',
     location: 'Chennai, India',
@@ -133,7 +155,7 @@ export const projects: Project[] = [
   },
   {
     slug: 'manvasam',
-    index: '03',
+    index: '04',
     title: 'Manvasam',
     client: 'Coconut supplier',
     location: 'Singapore',
@@ -155,7 +177,7 @@ export const projects: Project[] = [
   // Under NDA: the client name, logo, link and project details stay out of this file.
   {
     slug: 'confidential',
-    index: '04',
+    index: '05',
     title: 'Confidential Project',
     client: 'Client withheld',
     location: 'Singapore',

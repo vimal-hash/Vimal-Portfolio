@@ -1,34 +1,71 @@
 'use client';
 
 import * as React from 'react';
-import dynamic from 'next/dynamic';
+import Image from 'next/image';
 import Link from 'next/link';
-import { ArrowUpRight } from 'lucide-react';
-import { projects } from '@/lib/content';
+import { ArrowUpRight, Lock } from 'lucide-react';
+import { projects, type Project } from '@/lib/content';
 import { Work } from '@/components/work';
-import { hasWebGL2, WebGLBoundary } from '@/components/webgl-boundary';
-import { useTheme } from '@/components/theme-provider';
-import type { GalleryMotion } from './config';
-
-const Scene = dynamic(() => import('./scene'), { ssr: false });
 
 // Scroll distance per project, and the hold before the first and after the last.
 const STEP_SVH = 120;
 const HOLD_SVH = 15;
 
-// Text over the scene crosses both grey wall and white light bars, so it brings its own backing.
-const CHIP = 'rounded-[1.25rem] bg-[color-mix(in_srgb,var(--bg)_80%,transparent)] text-[var(--fg)]';
+// How each card shows its picture: a screenshot fills the card, a logo sits on a tinted panel.
+type Art = { fit: 'cover' | 'logo'; bg: string; blend?: boolean };
+const ART: Record<string, Art> = {
+  modulus: { fit: 'logo', bg: '#eaf2f3', blend: true },
+  'new-wings': { fit: 'cover', bg: '#1b1410' },
+  sphere: { fit: 'cover', bg: '#050506' },
+  manvasam: { fit: 'logo', bg: '#edf4e8' },
+  confidential: { fit: 'logo', bg: '#141518' },
+};
+const artFor = (p: Project): Art => ART[p.slug] ?? { fit: 'logo', bg: p.bgc };
 
+const clamp = (x: number, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 const smoother = (a: number, b: number, x: number) => {
-  const t = Math.min(1, Math.max(0, (x - a) / (b - a)));
+  const t = clamp((x - a) / (b - a));
   return t * t * t * (t * (t * 6 - 15) + 10);
 };
 
-function canRunGallery() {
-  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return false;
-  const connection = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
-  if (connection?.saveData) return false;
-  return hasWebGL2();
+function CardMedia({ project }: { project: Project }) {
+  const art = artFor(project);
+
+  if (!project.image) {
+    return (
+      <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 text-white/80">
+        <Lock size={28} strokeWidth={1.5} />
+        <span className="text-xs uppercase tracking-[0.25em]">Under NDA</span>
+      </div>
+    );
+  }
+
+  if (art.fit === 'cover') {
+    return (
+      // Wider than the card so it can drift as the card slides, which gives the row some depth.
+      <div className="work-card-parallax absolute inset-y-0 -left-[6%] -right-[6%]">
+        <Image
+          src={project.image}
+          alt=""
+          fill
+          sizes="(min-width: 768px) 80vw, 95vw"
+          className="object-cover"
+        />
+      </div>
+    );
+  }
+
+  return (
+    <div className="absolute inset-[22%] md:inset-x-[28%] md:inset-y-[24%]">
+      <Image
+        src={project.image}
+        alt=""
+        fill
+        sizes="(min-width: 768px) 40vw, 60vw"
+        className={`object-contain ${art.blend ? 'mix-blend-multiply' : ''}`}
+      />
+    </div>
+  );
 }
 
 export function WorkGallery() {
@@ -36,66 +73,98 @@ export function WorkGallery() {
   const n = items.length;
 
   const [fallback, setFallback] = React.useState(false);
-  const [near, setNear] = React.useState(false);
-  const [inView, setInView] = React.useState(false);
-  const [ready, setReady] = React.useState(false);
-  const [lite, setLite] = React.useState(false);
   const [active, setActive] = React.useState(0);
 
-  const { resolvedTheme } = useTheme();
   const sectionRef = React.useRef<HTMLElement>(null);
-  const motionRef = React.useRef<GalleryMotion>({ target: 0, enter: 0, pointerX: 0, pointerY: 0, dark: false });
-  const isDark = resolvedTheme === 'dark';
-  motionRef.current.dark = isDark;
+  const cardRefs = React.useRef<(HTMLDivElement | null)[]>([]);
+  const targetRef = React.useRef(0);
 
   React.useEffect(() => {
-    if (!canRunGallery()) {
-      setFallback(true);
-      return;
-    }
-    setLite(window.matchMedia('(pointer: coarse)').matches || window.innerWidth < 768);
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) setFallback(true);
   }, []);
 
   React.useEffect(() => {
     const section = sectionRef.current;
     if (!section || fallback) return;
 
+    let current = targetRef.current;
+    let step = 0;
+    let frame = 0;
+    let last = performance.now();
+    let running = false;
+
     const measure = () => {
+      const card = cardRefs.current[0];
+      if (!card) return;
+      // Side cards shrink, so they can sit a little closer and still peek in from the edges.
+      step = card.offsetWidth * 0.93 + Math.max(20, window.innerWidth * 0.035);
+    };
+
+    const readScroll = () => {
       const rect = section.getBoundingClientRect();
       const vh = window.innerHeight;
       const span = rect.height - vh;
       const hold = (HOLD_SVH / 100) * vh;
-      const scrolled = Math.min(span, Math.max(0, -rect.top));
-      const raw = Math.min(1, Math.max(0, (scrolled - hold) / Math.max(1, span - hold * 2))) * (n - 1);
+      const scrolled = clamp(-rect.top, 0, span);
+      const raw = clamp((scrolled - hold) / Math.max(1, span - hold * 2)) * (n - 1);
       const base = Math.min(Math.floor(raw), Math.max(0, n - 2));
-      // Whole numbers dwell, so each project rests on screen while scrolling stays native.
-      const p = base + smoother(0.2, 0.8, raw - base);
-      motionRef.current.target = p;
-      motionRef.current.enter = Math.min(1, Math.max(0, 1 - rect.top / vh));
-      setActive(Math.round(p));
+      // Whole numbers dwell, so each project rests in the middle while scrolling stays native.
+      targetRef.current = base + smoother(0.2, 0.8, raw - base);
+      setActive(Math.round(targetRef.current));
     };
-    const onPointer = (e: PointerEvent) => {
-      motionRef.current.pointerX = (e.clientX / window.innerWidth) * 2 - 1;
-      motionRef.current.pointerY = 1 - (e.clientY / window.innerHeight) * 2;
+
+    const paint = () => {
+      cardRefs.current.forEach((card, i) => {
+        if (!card) return;
+        const d = i - current;
+        const a = Math.abs(d);
+        const scale = 1 - Math.min(a, 1) * 0.14;
+        card.style.transform = `translate3d(calc(-50% + ${d * step}px), -50%, 0) scale(${scale})`;
+        card.style.opacity = String(clamp(1 - (a - 1) * 0.9, 0, 1));
+        card.style.zIndex = String(10 - Math.round(a));
+        card.style.setProperty('--d', d.toFixed(4));
+        card.style.setProperty('--t', String(clamp(1 - a * 1.6)));
+      });
+    };
+
+    // Eases toward the scroll position, then stops once it has caught up.
+    const tick = (now: number) => {
+      const dt = Math.min(0.05, (now - last) / 1000);
+      last = now;
+      current += (targetRef.current - current) * (1 - Math.exp(-dt * 11));
+      if (Math.abs(targetRef.current - current) < 0.0005) current = targetRef.current;
+      paint();
+      if (current !== targetRef.current) frame = requestAnimationFrame(tick);
+      else running = false;
+    };
+    const wake = () => {
+      if (running) return;
+      running = true;
+      last = performance.now();
+      frame = requestAnimationFrame(tick);
+    };
+
+    const onScroll = () => {
+      readScroll();
+      wake();
+    };
+    const onResize = () => {
+      measure();
+      readScroll();
+      paint();
     };
 
     measure();
-    window.addEventListener('scroll', measure, { passive: true });
-    window.addEventListener('resize', measure);
-    window.addEventListener('pointermove', onPointer, { passive: true });
+    readScroll();
+    current = targetRef.current;
+    paint();
 
-    // Load the scene well before it arrives, and only draw it while it is on screen.
-    const nearObserver = new IntersectionObserver(([e]) => e.isIntersecting && setNear(true), { rootMargin: '120% 0px' });
-    const viewObserver = new IntersectionObserver(([e]) => setInView(e.isIntersecting));
-    nearObserver.observe(section);
-    viewObserver.observe(section);
-
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onResize);
     return () => {
-      window.removeEventListener('scroll', measure);
-      window.removeEventListener('resize', measure);
-      window.removeEventListener('pointermove', onPointer);
-      nearObserver.disconnect();
-      viewObserver.disconnect();
+      cancelAnimationFrame(frame);
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onResize);
     };
   }, [fallback, n]);
 
@@ -113,20 +182,14 @@ export function WorkGallery() {
     [n],
   );
 
-  const onSelect = React.useCallback(
-    (index: number) => {
-      if (index !== Math.round(motionRef.current.target)) {
-        goTo(index);
-        return;
-      }
-      const href = items[index]?.href;
-      if (href) window.open(href, '_blank', 'noopener,noreferrer');
-    },
-    [goTo, items],
-  );
-
-  const onReady = React.useCallback(() => setReady(true), []);
-  const onSceneError = React.useCallback(() => setFallback(true), []);
+  const onCardClick = (index: number) => {
+    if (index !== Math.round(targetRef.current)) {
+      goTo(index);
+      return;
+    }
+    const href = items[index]?.href;
+    if (href) window.open(href, '_blank', 'noopener,noreferrer');
+  };
 
   if (fallback) return <Work />;
 
@@ -137,68 +200,83 @@ export function WorkGallery() {
       id="work"
       ref={sectionRef}
       aria-labelledby="work-heading"
-      className="relative"
+      className="relative bg-[var(--bg)]"
       style={{ height: `calc(100svh + ${(n - 1) * STEP_SVH + HOLD_SVH * 2}svh)` }}
     >
-      <div className="sticky top-0 h-[100svh] w-full overflow-hidden">
-        {/* Stands in for the room until the scene fades in, and for visitors without JavaScript. */}
-        <div
-          aria-hidden
-          className={`absolute inset-0 ${isDark ? 'bg-[#141516]' : 'bg-[#d6d9d9]'}`}
-          style={{
-            backgroundImage:
-              'linear-gradient(90deg, transparent 17%, rgba(255,255,255,.95) 21%, rgba(255,255,255,.95) 29%, transparent 33%, transparent 67%, rgba(255,255,255,.95) 71%, rgba(255,255,255,.95) 79%, transparent 83%)',
-          }}
-        />
-
-        <div className={`absolute inset-0 transition-opacity duration-1000 ${ready ? 'opacity-100' : 'opacity-0'}`}>
-          {near && (
-            <WebGLBoundary onError={onSceneError}>
-              <Scene projects={items} motion={motionRef} lite={lite} active={inView} onReady={onReady} onSelect={onSelect} />
-            </WebGLBoundary>
-          )}
-        </div>
-
-        <div className="pointer-events-none absolute inset-x-0 top-20 sm:top-24" aria-hidden>
-          <div className="mx-auto flex max-w-[1400px] justify-end px-4 tabular text-xs uppercase tracking-[0.2em] sm:px-6 md:px-10">
-            <span className={`${CHIP} px-3 py-1.5`}>
+      <div className="sticky top-0 flex h-[100svh] w-full flex-col overflow-hidden">
+        <div className="pt-20 sm:pt-24 [@media(max-height:480px)]:pt-16">
+          <div className="mx-auto flex max-w-[1400px] items-center justify-between px-4 text-xs uppercase tracking-[0.2em] text-[var(--fg-muted)] sm:px-6 md:px-10">
+            <h2 id="work-heading" className="work-eyebrow">
+              Selected work
+            </h2>
+            <span className="tabular ml-auto text-[var(--fg)]" aria-hidden>
               {String(active + 1).padStart(2, '0')} / {String(n).padStart(2, '0')}
             </span>
           </div>
         </div>
 
-        <div className="pointer-events-none absolute inset-x-0 bottom-0 pb-6 sm:pb-8 md:pb-10" aria-hidden>
-          {/* Card text gets small on a phone, so the facts are repeated here at a readable size. */}
-          <div className="mb-4 flex justify-center px-4 text-center md:hidden">
-            <div className={`${CHIP} px-4 py-2`}>
-              {project.highlight && <div className="text-sm font-medium [@media(max-height:480px)]:hidden">{project.highlight}</div>}
-              <div className="text-xs">
-                {[project.category, project.location, project.year].filter(Boolean).join(' / ')}
+        {/* The visual carousel. The list further down carries the same content for keyboards and screen readers. */}
+        <div className="relative flex-1" aria-hidden>
+          {items.map((p, i) => {
+            const art = artFor(p);
+            return (
+              <div
+                key={p.slug}
+                ref={(el) => {
+                  cardRefs.current[i] = el;
+                }}
+                onClick={() => onCardClick(i)}
+                className="work-card absolute left-1/2 top-1/2 cursor-pointer will-change-transform"
+                style={{ transform: `translate3d(-50%, -50%, 0)`, opacity: i === 0 ? 1 : 0 }}
+              >
+                <div
+                  className="work-card-media relative w-full overflow-hidden rounded-[1.25rem] shadow-[0_30px_60px_-30px_rgba(0,0,0,0.35)] md:rounded-[1.75rem]"
+                  style={{ backgroundColor: art.bg }}
+                >
+                  <CardMedia project={p} />
+                  {p.highlight && (
+                    <span className="absolute left-3 top-3 rounded-full bg-white/90 px-3 py-1 text-[11px] font-medium text-[#121212] backdrop-blur md:left-5 md:top-5 md:text-xs">
+                      {p.highlight}
+                    </span>
+                  )}
+                </div>
+                <div className="work-card-text mt-4 flex flex-col gap-1 md:mt-5 md:flex-row md:items-baseline md:justify-between md:gap-6">
+                  <div className="font-display text-2xl leading-tight text-[var(--fg)] md:text-4xl">{p.title}</div>
+                  <div className="text-xs text-[var(--fg-muted)] md:text-sm">
+                    {[p.category, p.location, p.year].filter(Boolean).join(' / ')}
+                  </div>
+                </div>
               </div>
-            </div>
-          </div>
+            );
+          })}
+        </div>
+
+        <div className="pb-6 pt-4 sm:pb-8 md:pb-10 [@media(max-height:480px)]:pb-3 [@media(max-height:480px)]:pt-2" aria-hidden>
           {/* The catalog link sits last, so it stays put when a project has no link of its own. */}
-          <div className="mx-auto flex max-w-[1400px] items-center justify-center gap-6 px-4 sm:px-6 md:justify-end md:px-10">
+          <div className="mx-auto flex max-w-[1400px] items-center justify-center gap-4 px-4 sm:gap-6 sm:px-6 md:justify-end md:px-10">
             {project.href && (
               <a
                 href={project.href}
                 target="_blank"
                 rel="noopener noreferrer"
                 tabIndex={-1}
-                className="group pointer-events-auto inline-flex items-center gap-2 rounded-full bg-[var(--fg)] px-5 py-2.5 text-sm font-medium text-[var(--bg)] transition-transform hover:-translate-y-0.5"
+                className="group inline-flex items-center gap-2 rounded-full bg-[var(--fg)] px-5 py-2.5 text-sm font-medium text-[var(--bg)] transition-transform hover:-translate-y-0.5"
               >
                 View Project
-                <ArrowUpRight size={15} strokeWidth={1.75} className="transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                <ArrowUpRight size={15} strokeWidth={1.75} className="transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
               </a>
             )}
-            <Link href="/projects" tabIndex={-1} className={`${CHIP} pointer-events-auto px-5 py-2.5 text-sm font-medium transition-transform hover:-translate-y-0.5`}>
+            <Link
+              href="/projects"
+              tabIndex={-1}
+              className="rounded-full border border-[var(--border)] px-5 py-2.5 text-sm font-medium text-[var(--fg)] transition-transform hover:-translate-y-0.5"
+            >
               View Full Catalog
             </Link>
           </div>
         </div>
 
         {/* The real content for keyboards, screen readers and crawlers. Focus moves the carousel. */}
-        <h2 id="work-heading" className="sr-only">A few things I've built.</h2>
         <ul>
           {items.map((p, i) => (
             <li key={p.slug}>
