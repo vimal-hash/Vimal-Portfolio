@@ -128,7 +128,7 @@ export const projects: Project[] = [
     glyph: '◐',
     size: 'lg',
     featured: true,
-    href: 'https://newwingssitelive.vercel.app/',
+    href: 'https://newwingssolutions.com/',
     image: '/new-wings-theatre.webp',
     bgc: '#1b1410',
   },
