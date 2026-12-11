@@ -5,10 +5,16 @@ import * as THREE from 'three';
 
 const vertexShader = /* glsl */ `
   uniform vec2 uRepeat;
-  varying vec3 vN, vWorld;
+  varying vec3 vN, vWorld, vTint;
   varying vec2 vUv;
   void main() {
     vUv = uv * uRepeat;
+    // Merged meshes carry their colour per vertex (see hero-batch.ts).
+    #ifdef USE_COLOR
+      vTint = color;
+    #else
+      vTint = vec3(1.);
+    #endif
     vN = mat3(modelMatrix) * normal;
     vec4 w = modelMatrix * vec4(position, 1.);
     vWorld = w.xyz;
@@ -22,14 +28,14 @@ const fragmentShader = /* glsl */ `
   #ifdef USE_ALBEDO
     uniform sampler2D uMap;
   #endif
-  varying vec3 vN, vWorld;
+  varying vec3 vN, vWorld, vTint;
   varying vec2 vUv;
 
   const vec3 LIGHT_COLOR = vec3(.3, .72, 1.);
   const vec3 SUN = vec3(-.894, .447, 0.);
 
   void main() {
-    vec3 albedo = uColor;
+    vec3 albedo = uColor * vTint;
     #ifdef USE_ALBEDO
       albedo *= texture2D(uMap, vUv).rgb;
     #endif
@@ -86,6 +92,7 @@ export function applyLiteMaterials(roots: THREE.Object3D[]) {
         defines: map ? { ...defines, USE_ALBEDO: 1 } : defines,
         transparent: base.transparent,
         side: base.side,
+        vertexColors: base.vertexColors,
         uniforms: {
           uColor: { value: base.color },
           uEmissive: { value: base.emissive.clone().multiplyScalar(base.emissiveIntensity) },

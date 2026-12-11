@@ -16,19 +16,11 @@
  * ─────────────────────────────────────────────────────────────────── */
 export const identity = {
   name: 'Vimal',
-  initial: 'V',
-  role: 'Frontend Engineer',
-  yearsOfExperience: '4',
-  basedIn: 'Chennai, India',
-  timezone: 'UTC+5:30',
+  role: 'Design Engineer',
   availability: 'Available',
-  remoteRelocation: 'Open to Remote',
-  workingWith: 'UK & US founders',
-  specialty: 'React · R3F · Performance',
   email: 'vimaloffi1@gmail.com',
-  resumePath: '/resume/Vimal_resume_design_engineer.pdf',
-  calendarUrl: 'https://cal.com/vimal',
-  websiteUrl: 'https://vimal.dev',
+  resumePath: '/resume/Vimalraj_Murugan_Resume.pdf',
+  websiteUrl: 'https://vimal-portfolio-blond.vercel.app',
 } as const;
 
 /* ─────────────────────────────────────────────────────────────────── *
@@ -43,7 +35,7 @@ export const hero = {
     line2: 'Vimal',
   },
   subhead:
-    "Design engineer / Full stack dev. I build fast websites, often with 3D in them, using React, TypeScript and Three.js.",
+    "Design engineer / Full stack dev. I build fast websites, often with 3D in them, using React, Next.js, Three.js and Blender.",
   primaryCta: { label: 'Get in touch', href: 'mailto:vimaloffi1@gmail.com' },
   secondaryCta: { label: 'Resume', href: identity.resumePath },
 } as const;
@@ -92,16 +84,16 @@ export const projects: Project[] = [
     slug: 'modulus',
     index: '01',
     title: 'Modulus Housing',
-    client: 'Prefab construction company',
+    client: 'IIT Madras prefab housing startup',
     location: 'Chennai, India',
-    year: '2024',
-    category: 'Branding site',
-    highlight: 'Raised $7M with this site',
+    year: '2025',
+    category: 'Investor-facing brand site',
+    highlight: 'Raised $7.83M Series A',
     impact:
-      'A branding site built to win over investors. Modulus raised $7M using it.',
+      'The brand site for an IIT Madras startup that raised a $7.83M Series A from Kalaari Capital and Hero. Built for investors and B2B buyers.',
     description:
-      'The brand website for a prefab construction company in Chennai, made for their fundraise and built from start to launch. They raised $7M with it.',
-    stack: ['Next.js', 'TypeScript', 'Tailwind', 'After Effects'],
+      'An interactive map of India shows the buildings they have made in each state on hover. A scroll-triggered crane animation, made in After Effects and played with Lottie, tells the "Build in 30 Days" story, and Framer Motion drives the brand sections. Underneath is a library of 20+ typed React components, with GitHub Actions and Vercel deploying a preview for every pull request.',
+    stack: ['Next.js', 'TypeScript', 'Framer Motion', 'Lottie', 'After Effects', 'GitHub Actions'],
     accent: 'linear-gradient(135deg, #2D3142 0%, #4F5D75 100%)',
     glyph: '▣',
     size: 'lg',
@@ -118,12 +110,12 @@ export const projects: Project[] = [
     location: 'Chennai, India',
     year: '2026',
     category: '3D brand site',
-    highlight: 'Theatre modelled in Blender',
+    highlight: 'Frame time cut from 187 ms to 14 ms',
     impact:
-      'A scroll-driven 3D website for a cinema and home theatre equipment dealer. You scroll through a theatre I modelled in Blender, with timed camera and logo animations.',
+      'A 3D scroll website for a cinema equipment company. I modelled the cinema in Blender, and you scroll through it. Enquiries arrive by email through Resend.',
     description:
-      'I modelled the theatre in Blender and built the site in Next.js and Three.js. Scroll drives the camera, the lighting and the logo animations, and Draco-compressed models keep it smooth.',
-    stack: ['Next.js', 'TypeScript', 'Three.js', 'WebGL', 'Blender'],
+      'Custom GLSL shaders make a projector out of particles, a liquid morph, light reveals and the post-processing. KTX2 (UASTC), Draco and Meshopt keep downloads small: 2K textures load first, then 6K, all decoded in Web Workers. I cut the frame time from 187 ms to 14 ms and raised phone fps from 48 to 64, with quality that adapts to each device.',
+    stack: ['Next.js', 'TypeScript', 'React Three Fiber', 'GLSL', 'Blender', 'Resend'],
     accent: 'linear-gradient(135deg, #2a1d16 0%, #7a5236 100%)',
     glyph: '◐',
     size: 'lg',
@@ -157,15 +149,15 @@ export const projects: Project[] = [
     slug: 'manvasam',
     index: '04',
     title: 'Manvasam',
-    client: 'Coconut supplier',
+    client: 'B2B coconut exporter',
     location: 'Singapore',
     year: '2024',
-    category: 'Branding site',
+    category: 'B2B platform, design and build',
     impact:
-      'A brand and product site for a coconut supplier that sells worldwide, built around strong visuals and their sustainability story.',
+      'A B2B platform for a Singapore coconut exporter. I did both the UI/UX design and the whole frontend, responsive and SEO-ready for buyers worldwide.',
     description:
-      'A site for a coconut processor that exports worldwide, covering its supply chain, certifications and product range. I built the whole frontend from scratch.',
-    stack: ['Next.js', 'TypeScript', 'Tailwind', 'After Effects', 'Illustrator', 'Claude Code'],
+      'I designed it, then turned the Figma designs into reusable, type-safe Next.js components. Building them with Claude Code made development about 30% faster.',
+    stack: ['Next.js', 'TypeScript', 'Tailwind', 'Figma', 'Claude Code'],
     accent: 'linear-gradient(135deg, #E8DDD0 0%, #8B7355 100%)',
     glyph: '⬡',
     size: 'sm',
@@ -207,21 +199,25 @@ export const stackGroups = {
     { name: 'React', detail: '4 yrs' },
     { name: 'Next.js', detail: 'App Router' },
     { name: 'TypeScript', detail: 'strict' },
-    { name: 'Tailwind CSS', detail: 'design systems' },
+    { name: 'Node.js', detail: 'REST APIs' },
+    { name: 'Tailwind CSS', detail: 'NativeWind too' },
+    { name: 'Zustand, Redux', detail: 'state' },
   ],
-  Experience: [
-    { name: 'React Three Fiber', detail: 'shipped 6+ projects' },
-    { name: 'Three.js', detail: 'GLSL shaders' },
-    { name: 'Blender', detail: 'asset pipeline' },
-    { name: 'Framer Motion', detail: 'micro-interactions' },
-    { name: 'Adobe Premiere Pro', detail: 'motion reference' },
-    { name: 'Figma', detail: 'design handoff' },
+  'Motion & 3D': [
+    { name: 'Three.js, R3F', detail: 'GLSL shaders' },
+    { name: 'Blender', detail: 'modelling, baking' },
+    { name: 'GSAP', detail: 'ScrollTrigger' },
+    { name: 'Framer Motion', detail: 'UI motion' },
+    { name: 'After Effects', detail: 'Lottie' },
+    { name: 'Premiere Pro', detail: 'edits, subtitles' },
   ],
-  Infrastructure: [
-    { name: 'Vercel', detail: 'edge functions' },
-    { name: 'Node.js', detail: 'REST + tRPC' },
-    { name: 'CI/CD', detail: 'GitHub Actions' },
-    { name: 'Performance', detail: 'Lighthouse 95+' },
+  Tooling: [
+    { name: 'Vercel', detail: 'preview deploys' },
+    { name: 'GitHub Actions', detail: 'CI/CD' },
+    { name: 'Contentful', detail: 'headless CMS' },
+    { name: 'Webflow', detail: 'no-code sites' },
+    { name: 'Claude Code', detail: 'AI-assisted builds' },
+    { name: 'KTX2, Draco, Meshopt', detail: '3D assets' },
   ],
 } as const;
 
@@ -230,9 +226,9 @@ export const stackGroups = {
  * Used in: components/stack.tsx
  * ─────────────────────────────────────────────────────────────────── */
 export const stats = [
-  { value: '8+', label: 'Client websites shipped.' },
-  { value: '50–75%', label: 'Faster data fetching with type-safe REST APIs.' },
-  { value: '60%', label: 'Less JavaScript sent to the browser, using SSR and serverless.' },
+  { value: '$7.83M', label: 'Series A raised by Modulus Housing, whose investor-facing site I built.' },
+  { value: '14 ms', label: 'Frame time on the New Wings 3D site, down from 187 ms.' },
+  { value: '64 fps', label: 'On phones for the same site, up from 48.' },
 ];
 
 /* ─────────────────────────────────────────────────────────────────── *
@@ -247,8 +243,8 @@ export const about = {
   italicPhrase: 'how it looks',
 
   paragraphs: [
-    "I've spent four years building websites for clients. Most of that work is still live, used by real customers at fintechs, marketplaces and DTC brands.",
-    "Most of the people I work with have a product where the interface really matters. So I look after both sides of it: the type and the bundle size, how something moves and how fast it loads.",
+    "I've spent four years taking websites from design to production, often on my own: an investor-facing site for a funded startup, a 3D cinema I modelled in Blender, and a full-stack e-commerce platform.",
+    "I like motion-heavy, interactive work, and I care about the details: loading states, accessibility and performance. I work with clients in any time zone.",
   ],
 };
 
@@ -263,7 +259,6 @@ export const contact = {
   pitch:
     `Tell me what you're working on and I'll reply within 24 hours.`,
   email: 'vimaloffi1@gmail.com',
-  calendarUrl: 'https://cal.com/vimal',
   successHeadline: 'Thanks, got it.',
   successBody:
     'I\u2019ll get back to you within 24 hours, usually sooner.',
@@ -281,7 +276,7 @@ export const socials = [
 
 export const footerCopy = {
   taglineActive: 'Available for new work',
-  taglineRelocation: 'Open to remote and freelance work',
+  taglineRelocation: 'Open to remote and freelance work, in any time zone',
   copyright: '© 2026 Vimal. All rights reserved.',
 };
 
@@ -290,11 +285,13 @@ export const footerCopy = {
  * Used in: app/layout.tsx
  * ─────────────────────────────────────────────────────────────────── */
 export const seo = {
-  title: 'Vimal - Frontend Engineer',
+  title: 'Vimal - Design Engineer',
   titleTemplate: '%s — Vimal',
   description:
-    'Frontend engineer in Chennai. I build fast websites and 3D web experiences with React, TypeScript and Three.js, for clients in the UK and US.',
+    'Design engineer in India. I build fast websites and 3D web experiences with React, Next.js, Three.js and Blender, for clients in any time zone.',
   keywords: [
+    'Design Engineer',
+    'Creative Developer',
     'Frontend Engineer',
     'React Developer',
     'Next.js Developer',
@@ -302,8 +299,8 @@ export const seo = {
     'Three.js',
     'React Three Fiber',
     'WebGL',
-    'Performance Engineer',
-    'AI Interface',
+    'Blender',
+    'GSAP',
     'UK Remote',
     'US Remote',
   ],

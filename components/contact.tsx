@@ -48,7 +48,7 @@ export function Contact() {
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, amount: 0.4 }}
               transition={{ duration: 0.9, ease }}
-              className="mt-6 font-display text-[clamp(2rem,5vw,4.5rem)] leading-[0.98] tracking-tightest text-balance"
+              className="mt-6 font-display text-[clamp(2rem,5vw,4.5rem)] leading-[0.98] text-balance"
             >
               {contact.headline}
               <br />
@@ -144,7 +144,7 @@ export function Contact() {
                   <div className="flex flex-col items-start gap-4 pt-2">
                     {fallbackMail && (
                       <p role="alert" className="max-w-md text-sm text-[var(--fg)]">
-                        That didn't send.{' '}
+                        That didn’t send.{' '}
                         <a href={fallbackMail} className="underline underline-offset-4">
                           Open it as an email instead
                         </a>

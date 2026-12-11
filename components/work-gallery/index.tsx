@@ -240,9 +240,9 @@ export function WorkGallery() {
                     </span>
                   )}
                 </div>
-                <div className="work-card-text mt-4 flex flex-col gap-1 md:mt-5 md:flex-row md:items-baseline md:justify-between md:gap-6">
-                  <div className="font-display text-2xl leading-tight text-[var(--fg)] md:text-4xl">{p.title}</div>
-                  <div className="text-xs text-[var(--fg-muted)] md:text-sm">
+                <div className="work-card-text mt-4 flex flex-col gap-1 md:mt-5 lg:flex-row lg:items-baseline lg:justify-between lg:gap-6">
+                  <div className="font-display text-2xl leading-tight text-[var(--fg)] md:text-4xl lg:shrink-0">{p.title}</div>
+                  <div className="text-xs text-[var(--fg-muted)] md:text-sm lg:text-right">
                     {[p.category, p.location, p.year].filter(Boolean).join(' / ')}
                   </div>
                 </div>
@@ -253,23 +253,24 @@ export function WorkGallery() {
 
         <div className="pb-6 pt-4 sm:pb-8 md:pb-10 [@media(max-height:480px)]:pb-3 [@media(max-height:480px)]:pt-2" aria-hidden>
           {/* The catalog link sits last, so it stays put when a project has no link of its own. */}
-          <div className="mx-auto flex max-w-[1400px] items-center justify-center gap-4 px-4 sm:gap-6 sm:px-6 md:justify-end md:px-10">
+          <div className="mx-auto flex max-w-[1400px] items-center justify-center gap-2 whitespace-nowrap px-4 min-[360px]:gap-4 sm:gap-6 sm:px-6 md:justify-end md:px-10">
             {project.href && (
               <a
                 href={project.href}
                 target="_blank"
                 rel="noopener noreferrer"
                 tabIndex={-1}
-                className="group inline-flex items-center gap-2 rounded-full bg-[var(--fg)] px-5 py-2.5 text-sm font-medium text-[var(--bg)] transition-transform hover:-translate-y-0.5"
+                className="group inline-flex items-center gap-2 rounded-full bg-[var(--fg)] px-3.5 py-2.5 text-[13px] font-medium text-[var(--bg)] transition-transform hover:-translate-y-0.5 min-[360px]:px-5 min-[360px]:text-sm"
               >
                 View Project
-                <ArrowUpRight size={15} strokeWidth={1.75} className="transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+                {/* Under 360px both buttons only fit on one line without the arrow. */}
+                <ArrowUpRight size={15} strokeWidth={1.75} className="hidden transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 min-[360px]:block" />
               </a>
             )}
             <Link
               href="/projects"
               tabIndex={-1}
-              className="rounded-full border border-[var(--border)] px-5 py-2.5 text-sm font-medium text-[var(--fg)] transition-transform hover:-translate-y-0.5"
+              className="rounded-full border border-[var(--border)] px-3.5 py-2.5 text-[13px] font-medium text-[var(--fg)] transition-transform hover:-translate-y-0.5 min-[360px]:px-5 min-[360px]:text-sm"
             >
               View Full Catalog
             </Link>

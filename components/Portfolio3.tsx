@@ -1,15 +1,16 @@
-"use client"
+'use client'
 import * as THREE from 'three'
-import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef } from 'react'
 import { MeshReflectorMaterial, useGLTF, useKTX2 } from '@react-three/drei'
-import { useThree } from '@react-three/fiber'
-import gsap from 'gsap'
+import { useFrame, useThree } from '@react-three/fiber'
 import { applyLiteMaterials } from './hero-lite-material'
+import { batchFlatMeshes } from './hero-batch'
 
 const DRACO_DECODER_PATH = '/decoders/draco/'
 const BASIS_TRANSCODER_PATH = '/decoders/basis/'
 
-const SHELF_LIGHT = { intensity: 10, color: '#96DCFF' }
+// The logo lights come up three seconds into the desktop intro and take a second to reach full strength.
+const SHELF_LIGHT = { intensity: 10, delay: 3, duration: 1 }
 
 type GLTFResult = {
   nodes: Record<string, THREE.Mesh>
@@ -17,11 +18,14 @@ type GLTFResult = {
 }
 
 interface Portfolio3Props {
-  onAnimationComplete?: () => void
   isMobile: boolean
+  /** The scene has drawn its first frame with every shader compiled. */
+  onReady?: () => void
+  /** The desktop intro has finished, so the camera can follow the pointer. */
+  onAnimationComplete?: () => void
 }
 
-export function Portfolio3({ onAnimationComplete, isMobile }: Portfolio3Props) {
+export function Portfolio3({ isMobile, onReady, onAnimationComplete }: Portfolio3Props) {
   const { nodes, materials } = useGLTF(isMobile ? '/Portfolio3-mobile.glb' : '/Portfolio3-draco.glb', DRACO_DECODER_PATH) as unknown as GLTFResult
 
   const cdiffuse = useKTX2('/Cw/diffuse.ktx2', BASIS_TRANSCODER_PATH)
@@ -35,8 +39,9 @@ export function Portfolio3({ onAnimationComplete, isMobile }: Portfolio3Props) {
   const tri7 = useRef<THREE.MeshBasicMaterial>(null!)
   const tri8 = useRef<THREE.MeshBasicMaterial>(null!)
   const tri9 = useRef<THREE.MeshBasicMaterial>(null!)
+  const shelfLights = useRef<THREE.PointLight[]>([])
+  const introStart = useRef(-1)
 
-  const [ready, setReady] = useState(false)
   const { camera, gl, scene, invalidate } = useThree()
 
   // Camera sway starts once the desktop intro has settled. Phones have no intro.
@@ -50,70 +55,73 @@ export function Portfolio3({ onAnimationComplete, isMobile }: Portfolio3Props) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isMobile])
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     cdiffuse.wrapS = cdiffuse.wrapT = THREE.RepeatWrapping
     cdiffuse.repeat.set(2, 2)
-    cdiffuse.needsUpdate = true
     cdiffuse.colorSpace = THREE.SRGBColorSpace
+    cdiffuse.needsUpdate = true
     wdiffuse.colorSpace = THREE.SRGBColorSpace
     warm.colorSpace = THREE.SRGBColorSpace
   }, [cdiffuse, wdiffuse, warm])
 
+  // The light strips. Colours far above 1 are what the bloom picks up on desktop.
   useEffect(() => {
     tri7.current.color.set(120, 120, 120)
     tri8.current.color.set(120, 120, 120)
     tri9.current.color.set(120, 120, 120)
     const shelf = setTimeout(() => shelftoplight.current?.color.set(60, 60, 60), 1400)
     const left = setTimeout(() => Lefttoplight.current?.color.set(229, 204, 167), 1600)
+    invalidate()
     return () => {
       clearTimeout(shelf)
       clearTimeout(left)
     }
-  }, [])
+  }, [invalidate])
 
-  // The logos are tiny details, and the camera barely moves, so their shadows only cost time.
-  useEffect(() => {
-    if (isMobile) return
-    groupRef.current.traverse((child) => {
-      if ((child as THREE.Mesh).isMesh && child.name.includes('Curve')) {
-        child.castShadow = false
-        child.receiveShadow = false
-      }
-    })
-  }, [isMobile])
-
-  // Compile up front, so about 80 materials don't freeze the first frames of the intro.
-  useEffect(() => {
-    if (isMobile) return
-    gl.compileAsync(scene, camera).catch(() => {})
-  }, [gl, scene, camera, isMobile])
-
+  // Sets the scene up for drawing, then reports ready once the shaders are compiled.
   useLayoutEffect(() => {
-    const show = setTimeout(() => setReady(true), 50)
-    if (isMobile) return () => clearTimeout(show)
+    const roots = [groupRef.current, groupRef1.current]
+    const unbatch = roots.map(batchFlatMeshes)
+    const unlite = isMobile ? applyLiteMaterials(roots) : undefined
 
     const lights: THREE.PointLight[] = []
     groupRef1.current.traverse((child) => {
       if ((child as THREE.PointLight).isPointLight) lights.push(child as THREE.PointLight)
     })
-    const intro = gsap.timeline()
-    intro.fromTo(lights, { intensity: 0 }, { intensity: SHELF_LIGHT.intensity, duration: 1, ease: 'power2.out' }, 3)
+    shelfLights.current = isMobile ? [] : lights
+    if (!isMobile) lights.forEach((light) => (light.intensity = 0))
+
+    let cancelled = false
+    // Compiling up front keeps about 80 materials from freezing the first frames behind the loader.
+    gl.compileAsync(scene, camera)
+      .catch(() => undefined)
+      .then(() => {
+        if (cancelled) return
+        invalidate()
+        requestAnimationFrame(() => requestAnimationFrame(() => !cancelled && onReady?.()))
+      })
+
     return () => {
-      clearTimeout(show)
-      intro.kill()
+      cancelled = true
+      unlite?.()
+      unbatch.forEach((undo) => undo())
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isMobile])
 
-  useEffect(() => {
-    if (!isMobile) return
-    const dispose = applyLiteMaterials([groupRef.current, groupRef1.current])
-    invalidate()
-    return dispose
-  }, [isMobile, invalidate, cdiffuse, wdiffuse])
+  useFrame(({ clock }) => {
+    const lights = shelfLights.current
+    if (!lights.length) return
+    if (introStart.current < 0) introStart.current = clock.elapsedTime
+    const t = Math.min(1, Math.max(0, (clock.elapsedTime - introStart.current - SHELF_LIGHT.delay) / SHELF_LIGHT.duration))
+    const intensity = SHELF_LIGHT.intensity * (1 - (1 - t) * (1 - t))
+    lights.forEach((light) => (light.intensity = intensity))
+    if (t === 1) shelfLights.current = []
+  })
 
   return (
     <>
-      <group ref={groupRef} visible={ready}>
+      <group ref={groupRef}>
         <mesh castShadow name="Cube007" geometry={nodes.Cube007.geometry} position={[-0.019, 0.122, 3.471]} rotation={[0, Math.PI / 2, 0]} >
           <meshBasicMaterial  ref={tri7} toneMapped={false} />
         </mesh>
@@ -127,7 +135,7 @@ export function Portfolio3({ onAnimationComplete, isMobile }: Portfolio3Props) {
         <mesh name="Cylinder003" geometry={nodes.Cylinder003.geometry} material={materials['Material.020']} position={[0, 0.667, 0]} />
         <mesh castShadow receiveShadow name="Cylinder002" geometry={nodes.Cylinder002.geometry} material={materials['Material.003']} position={[0, 0.087, -0.056]} scale={[5.607, 0.067, 5.607]} />
       </group>
-      <group ref={groupRef1} visible={ready}>
+      <group ref={groupRef1}>
         <mesh name="Cube002" geometry={nodes.Cube002.geometry} material={materials['Material.009']} position={[7.048, 0.664, -1.984]} />
         <mesh name="Cube003" geometry={nodes.Cube003.geometry} material={materials['Material.014']} position={[7.124, 1.23, -2.215]} rotation={[0, 0.365, 0]} />
         <mesh name="Cube005" geometry={nodes.Cube005.geometry} material={materials['Material.014']} position={[7.313, 1.238, -0.467]} />

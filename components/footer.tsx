@@ -29,7 +29,6 @@ export function Footer() {
             label="Direct"
             items={[
               { text: identity.email, href: `mailto:${identity.email}` },
-              { text: 'Book a call', href: identity.calendarUrl },
             ]}
           />
           <FooterCol
@@ -58,7 +57,7 @@ export function Footer() {
           transition={{ duration: 1.2, ease }}
           className="select-none py-10 sm:py-12"
         >
-          <div className="font-display text-[clamp(3.5rem,18vw,16rem)] leading-[0.85] tracking-tightest">
+          <div className="font-display text-[clamp(3.5rem,18vw,16rem)] leading-[0.85]">
             {identity.name}
             <em className="text-[var(--fg-muted)]">.</em>
           </div>

@@ -6,7 +6,7 @@ export default function NotFound() {
       <div className="text-xs uppercase tracking-[0.2em] text-[var(--fg-muted)]">
         404
       </div>
-      <h1 className="font-display text-[clamp(3rem,10vw,8rem)] leading-[0.9] tracking-tightest">
+      <h1 className="font-display text-[clamp(3rem,10vw,8rem)] leading-[0.9]">
         Page not found.
       </h1>
       <p className="max-w-md text-[var(--fg-muted)]">

@@ -28,7 +28,7 @@ export function ProjectsCatalogue() {
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.8, ease }}
-        className="mt-6 font-display text-[clamp(2.25rem,7vw,6rem)] leading-[0.95] tracking-tightest text-balance"
+        className="mt-6 font-display text-[clamp(2.25rem,7vw,6rem)] leading-[0.95] text-balance"
       >
         Everything
         <br />

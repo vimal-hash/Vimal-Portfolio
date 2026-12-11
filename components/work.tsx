@@ -157,7 +157,7 @@ export function Work() {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.5 }}
           transition={{ duration: 0.8, ease }}
-          className="mb-10 sm:mb-12 font-display text-[clamp(2.25rem,6vw,5rem)] tracking-tightest leading-[0.95] text-balance"
+          className="mb-10 sm:mb-12 font-display text-[clamp(2.25rem,6vw,5rem)] leading-[0.95] text-balance"
         >
           A few things
           <br />

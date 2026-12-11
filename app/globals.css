@@ -15,7 +15,6 @@
     --surface: #fafafa;
     --surface-hover: #f3f3f3;
     --accent: #FF4500;
-    --grid-line: rgba(0, 0, 0, 0.04);
   }
 
   .dark {
@@ -29,7 +28,6 @@
     --surface: #111111;
     --surface-hover: #181818;
     --accent: #FF6B35;
-    --grid-line: rgba(255, 255, 255, 0.04);
   }
 
   * {
@@ -74,14 +72,6 @@
 }
 
 @layer components {
-  .grid-backdrop {
-    background-image:
-      linear-gradient(var(--grid-line) 1px, transparent 1px),
-      linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
-    background-size: 64px 64px;
-    background-position: -1px -1px;
-  }
-
   .link-underline { position: relative; display: inline-block; }
   .link-underline::after {
     content: '';
@@ -175,6 +165,12 @@
   }
   .work-card-media {
     aspect-ratio: 16 / 10;
+  }
+}
+/* Tablets held upright have height to spare, so the card can take more of the width. */
+@media (min-width: 768px) and (max-aspect-ratio: 1 / 1) {
+  .work-card {
+    width: min(84vw, calc((100svh - 21rem) * 1.6));
   }
 }
 /* Phones on their side: drop the text and the heading so the card keeps its size. */

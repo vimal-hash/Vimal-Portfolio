@@ -22,7 +22,7 @@ export function Stack() {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.5 }}
           transition={{ duration: 0.8, ease }}
-          className="mt-6 font-display text-[clamp(2.25rem,6vw,5rem)] tracking-tightest leading-[0.95] text-balance"
+          className="mt-6 font-display text-[clamp(2.25rem,6vw,5rem)] leading-[0.95] text-balance"
         >
           The tools I use
           <br />
@@ -40,7 +40,7 @@ export function Stack() {
               transition={{ duration: 0.8, ease, delay: i * 0.1 }}
               className="border-t border-[var(--border)] pt-6"
             >
-              <div className="font-display whitespace-nowrap text-[clamp(3rem,6.5vw,6rem)] leading-[0.9] tracking-tightest tabular text-[var(--fg)]">
+              <div className="font-display whitespace-nowrap text-[clamp(3rem,6.5vw,6rem)] leading-[0.9] tabular text-[var(--fg)]">
                 {s.value}
               </div>
               <div className="mt-4 max-w-[28ch] text-base leading-relaxed text-[var(--fg-muted)] text-pretty">

@@ -43,16 +43,11 @@ function applyTheme(resolved: Resolved) {
 export function ThemeProvider({
   children,
   defaultTheme = 'dark',
-  attribute, // accepted for API compat; we always use class
   enableSystem = true,
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  disableTransitionOnChange,
 }: {
   children: React.ReactNode;
   defaultTheme?: Theme;
-  attribute?: string;
   enableSystem?: boolean;
-  disableTransitionOnChange?: boolean;
 }) {
   const [theme, setThemeState] = React.useState<Theme>(defaultTheme);
   const [resolvedTheme, setResolvedTheme] = React.useState<Resolved>(

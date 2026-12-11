@@ -35,6 +35,17 @@ const nextConfig = {
     ],
   },
 
+  // Links already sent out to the previous resume file keep working.
+  async redirects() {
+    return [
+      {
+        source: '/resume/Vimal_resume_design_engineer.pdf',
+        destination: '/resume/Vimalraj_Murugan_Resume.pdf',
+        permanent: false,
+      },
+    ];
+  },
+
   // Long-cache static assets. Next sets this itself for its hashed production chunks;
   // dev chunks have stable names, so caching them here would pin browsers to old code.
   async headers() {
